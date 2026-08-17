@@ -9,6 +9,11 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=16.0.0" # Installed and managed by bench.
+    "psycopg2-binary>=2.9",   # PostgreSQL / Supabase / Neon / RDS
+    "pymysql>=1.1",           # MySQL / MariaDB / Frappe site databases
+    "pymongo>=4.6",           # MongoDB / Atlas
+    # ClickHouse goes over its HTTP interface using `requests`, which frappe
+    # already depends on -- no driver needed.
 ]
 
 [build-system]

@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-08-17 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "project_name",
+  "source",
+  "column_break_head",
+  "link_count",
+  "last_edited",
+  "section_canvas",
+  "canvas_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Project Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Source",
+   "options": "Migration Source"
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "link_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Links",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_edited",
+   "fieldtype": "Datetime",
+   "label": "Last Edited",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_canvas",
+   "fieldtype": "Section Break",
+   "label": "Canvas"
+  },
+  {
+   "description": "Node positions, wires and field mappings. Edited from the ERP Migration page.",
+   "fieldname": "canvas_json",
+   "fieldtype": "Code",
+   "label": "Canvas JSON",
+   "options": "JSON"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-17 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Erp Migrate",
+ "name": "Migration Project",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "project_name",
+ "track_changes": 0
+}

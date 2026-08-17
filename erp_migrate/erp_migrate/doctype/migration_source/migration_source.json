@@ -1,0 +1,254 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:source_name",
+ "creation": "2026-08-17 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "setup_guide",
+  "source_name",
+  "source_type",
+  "column_break_conn",
+  "enabled",
+  "section_connection",
+  "host",
+  "port",
+  "column_break_creds",
+  "username",
+  "password",
+  "section_scope",
+  "database_name",
+  "column_break_scope",
+  "timeout",
+  "auth_source",
+  "uri",
+  "use_ssl",
+  "section_dump",
+  "dump_file",
+  "ingest_status",
+  "column_break_dump",
+  "scratch_path",
+  "ingest_log",
+  "section_status",
+  "connection_ok",
+  "last_tested_on",
+  "column_break_status",
+  "server_version",
+  "test_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "setup_guide",
+   "fieldtype": "HTML",
+   "label": "Setup Guide"
+  },
+  {
+   "fieldname": "source_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Source Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "postgres",
+   "fieldname": "source_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Source Type",
+   "options": "postgres\nmysql\nfrappe_db\nfrappe_api\nmongodb\nclickhouse\nsqlite",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "depends_on": "eval:doc.source_type != 'sqlite'",
+   "fieldname": "section_connection",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "default": "127.0.0.1",
+   "depends_on": "eval:doc.source_type != 'sqlite'",
+   "description": "For REST sources this is the full site URL, e.g. https://old.example.com",
+   "fieldname": "host",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Host"
+  },
+  {
+   "depends_on": "eval:doc.source_type != 'sqlite'",
+   "fieldname": "port",
+   "fieldtype": "Int",
+   "label": "Port"
+  },
+  {
+   "fieldname": "column_break_creds",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.source_type != 'sqlite'",
+   "description": "For REST sources this is the api_key",
+   "fieldname": "username",
+   "fieldtype": "Data",
+   "label": "Username"
+  },
+  {
+   "depends_on": "eval:doc.source_type != 'sqlite'",
+   "description": "For REST sources this is the api_secret",
+   "fieldname": "password",
+   "fieldtype": "Password",
+   "label": "Password"
+  },
+  {
+   "fieldname": "section_scope",
+   "fieldtype": "Section Break",
+   "label": "Scope"
+  },
+  {
+   "description": "Leave blank to browse every database on the server.",
+   "fieldname": "database_name",
+   "fieldtype": "Data",
+   "label": "Default Database"
+  },
+  {
+   "fieldname": "column_break_scope",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "fieldname": "timeout",
+   "fieldtype": "Int",
+   "label": "Connect Timeout (s)"
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'sqlite'",
+   "fieldname": "section_dump",
+   "fieldtype": "Section Break",
+   "label": "Uploaded Dump"
+  },
+  {
+   "description": ".sql, .sql.gz, .sqlite or .db",
+   "fieldname": "dump_file",
+   "fieldtype": "Attach",
+   "label": "Dump File"
+  },
+  {
+   "default": "Not Started",
+   "fieldname": "ingest_status",
+   "fieldtype": "Select",
+   "label": "Ingest Status",
+   "options": "Not Started\nQueued\nRunning\nReady\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_dump",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "scratch_path",
+   "fieldtype": "Small Text",
+   "label": "Scratch Database Path",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ingest_log",
+   "fieldtype": "Code",
+   "label": "Ingest Log",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_status",
+   "fieldtype": "Section Break",
+   "label": "Last Test"
+  },
+  {
+   "default": "0",
+   "fieldname": "connection_ok",
+   "fieldtype": "Check",
+   "label": "Connection OK",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_tested_on",
+   "fieldtype": "Datetime",
+   "label": "Last Tested On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "server_version",
+   "fieldtype": "Data",
+   "label": "Server Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "test_log",
+   "fieldtype": "Small Text",
+   "label": "Test Log",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:['postgres','mysql','mongodb','clickhouse'].includes(doc.source_type)",
+   "description": "Required by Supabase, Neon, RDS, Atlas and most hosted databases.",
+   "fieldname": "use_ssl",
+   "fieldtype": "Check",
+   "label": "Use SSL / TLS"
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'mongodb'",
+   "description": "Full mongodb:// or mongodb+srv:// string. Overrides host/port/user.",
+   "fieldname": "uri",
+   "fieldtype": "Data",
+   "label": "Connection URI"
+  },
+  {
+   "default": "admin",
+   "depends_on": "eval:doc.source_type == 'mongodb'",
+   "fieldname": "auth_source",
+   "fieldtype": "Data",
+   "label": "Auth Database"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-17 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Erp Migrate",
+ "name": "Migration Source",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "source_name",
+ "track_changes": 1
+}

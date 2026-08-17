@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "autoname": "format:MIG-RUN-{YY}{MM}{DD}-{#####}",
+ "creation": "2026-08-17 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "source",
+  "project",
+  "status",
+  "retry_of",
+  "stop_on_error",
+  "column_break_head",
+  "started_on",
+  "finished_on",
+  "duration",
+  "section_totals",
+  "rows_written",
+  "column_break_totals",
+  "rows_skipped",
+  "section_tables",
+  "tables",
+  "section_detail",
+  "mappings_json",
+  "error_log",
+  "run_token",
+  "order_explained"
+ ],
+ "fields": [
+  {
+   "fieldname": "source",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Source",
+   "options": "Migration Source",
+   "reqd": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Migration Project"
+  },
+  {
+   "default": "Queued",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Queued\nRunning\nCompleted\nCompleted with skips\nPartially Completed\nFailed\nReverted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finished_on",
+   "fieldtype": "Datetime",
+   "label": "Finished On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "duration",
+   "fieldtype": "Float",
+   "label": "Duration (s)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "default": "0",
+   "fieldname": "rows_written",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Rows Written",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "rows_skipped",
+   "fieldtype": "Int",
+   "label": "Rows Skipped",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_tables",
+   "fieldtype": "Section Break",
+   "label": "Per Table"
+  },
+  {
+   "fieldname": "tables",
+   "fieldtype": "Table",
+   "label": "Tables",
+   "options": "Migration Run Table"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_detail",
+   "fieldtype": "Section Break",
+   "label": "Detail"
+  },
+  {
+   "fieldname": "mappings_json",
+   "fieldtype": "Code",
+   "label": "Mappings",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_log",
+   "fieldtype": "Code",
+   "label": "Error Log",
+   "read_only": 1
+  },
+  {
+   "description": "Set by the worker that claimed this run, so a retried job cannot import twice.",
+   "fieldname": "run_token",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Run Token",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Off by default: a failing table is logged and the run continues with the rest.",
+   "fieldname": "stop_on_error",
+   "fieldtype": "Check",
+   "label": "Stop On First Failure"
+  },
+  {
+   "fieldname": "order_explained",
+   "fieldtype": "Code",
+   "label": "Import Order",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retry_of",
+   "fieldtype": "Link",
+   "label": "Retry Of",
+   "options": "Migration Run",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-17 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Erp Migrate",
+ "name": "Migration Run",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}
