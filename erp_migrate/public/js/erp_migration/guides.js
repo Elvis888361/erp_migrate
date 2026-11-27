@@ -87,6 +87,20 @@ const GUIDES = {
 			"Do <b>not</b> use port <code>9000</code> — that is the native protocol port and will not respond to HTTP.",
 	},
 
+	quickbooks: {
+		title: "QuickBooks Online",
+		lead: "Reads a QuickBooks company over the Accounting API. Entities (Customer, Invoice, Item, Account…) appear as tables, and nested JSON is flattened to <code>BillAddr.City</code> so every value is mappable.",
+		steps: [
+			"<b>Client ID</b> and <b>Client Secret</b> come from your app at developer.intuit.com → <b>Keys &amp; credentials</b>.",
+			"Pick the <b>Environment</b>. Development keys reach only the sandbox company; a real company needs <b>production</b> keys.",
+			"Save, then press <b>Connect to QuickBooks</b> on the source. Authorise the company, and the Realm ID and tokens are filled in for you.",
+			"No public HTTPS address on this bench? Use Intuit's <b>OAuth Playground</b> instead and paste the refresh token and Realm ID — same result.",
+			"Then <b>Test</b>: it should report your company name.",
+		],
+		warn:
+			"The refresh token rotates on every refresh and expires after ~100 days unused — this connector writes the new one back automatically, so let it, and do not paste a stale token over it.",
+	},
+
 	sqlite: {
 		title: "Upload a dump file",
 		lead: "No server and no credentials needed. A <code>.sql</code> dump is translated into a scratch database you can browse like any other source.",

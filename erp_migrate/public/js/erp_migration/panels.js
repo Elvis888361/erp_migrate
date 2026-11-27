@@ -206,6 +206,8 @@ export class SourcePanel {
 						{ value: "rds_postgres", label: "AWS RDS (PostgreSQL)" },
 						{ value: "planetscale", label: "PlanetScale / hosted MySQL" },
 						{ value: "mongo_atlas", label: "MongoDB Atlas" },
+						{ value: "quickbooks_sandbox", label: "QuickBooks Online (sandbox)" },
+						{ value: "quickbooks_production", label: "QuickBooks Online (live company)" },
 						{ value: "frappe_cloud", label: "Frappe Cloud site" },
 					],
 					onchange: () => applyPreset(),
@@ -221,6 +223,7 @@ export class SourcePanel {
 						{ value: "frappe_api", label: "ERPNext / Frappe site — REST API" },
 						{ value: "mongodb", label: "MongoDB" },
 						{ value: "clickhouse", label: "ClickHouse" },
+						{ value: "quickbooks", label: "QuickBooks Online" },
 						{ value: "sqlite", label: "Upload a dump file" },
 					],
 					default: "postgres",
@@ -239,14 +242,14 @@ export class SourcePanel {
 					label: __("Host"),
 					fieldtype: "Data",
 					default: "127.0.0.1",
-					depends_on: "eval:doc.source_type != 'sqlite'",
+					depends_on: "eval:!['sqlite','quickbooks'].includes(doc.source_type)",
 					onchange: () => checkPoolerUser(),
 				},
 				{
 					fieldname: "port",
 					label: __("Port"),
 					fieldtype: "Int",
-					depends_on: "eval:!['sqlite','frappe_api'].includes(doc.source_type)",
+					depends_on: "eval:!['sqlite','frappe_api','quickbooks'].includes(doc.source_type)",
 				},
 				{
 					fieldname: "database_name",
@@ -312,6 +315,8 @@ export class SourcePanel {
 			rds_postgres: { source_type: "postgres", port: 5432, use_ssl: 1 },
 			planetscale: { source_type: "mysql", port: 3306, use_ssl: 1 },
 			mongo_atlas: { source_type: "mongodb", use_ssl: 1 },
+			quickbooks_sandbox: { source_type: "quickbooks" },
+			quickbooks_production: { source_type: "quickbooks" },
 			frappe_cloud: { source_type: "frappe_api" },
 		};
 
@@ -337,6 +342,10 @@ export class SourcePanel {
 				database_name: __("Default database (optional)"),
 			},
 			clickhouse: { host: __("HTTP host"), username: __("Username"), password: __("Password") },
+			quickbooks: {
+				username: __("Client ID"),
+				password: __("Client Secret"),
+			},
 		};
 		const DEFAULT_LABELS = {
 			host: __("Host"),

@@ -19,6 +19,7 @@ Open it at **Desk → ERP Migration** (`/app/erp-migration`).
 | **ERPNext / Frappe site — database** | Another Frappe site read through its MariaDB. Tables are shown as **DocType names**, so you map `Customer → Customer`. |
 | **ERPNext / Frappe site — REST API** | For **Frappe Cloud** and managed hosts with no DB port. Host is the site URL; username/password are api_key/api_secret. |
 | **MongoDB** | Collections become tables. Schema is inferred by sampling documents; nested keys flatten to `address.city`. Filters are JSON query documents. Atlas via the SRV URI field. |
+| **QuickBooks Online** | OAuth 2.0 against the Accounting API. Entities (Customer, Invoice, Item, Account…) appear as tables; nested JSON flattens to `BillAddr.City`. Refresh token rotates and is written back automatically. |
 | **ClickHouse** | Over the **HTTP port (8123)**, not native 9000. No extra driver needed. |
 | **Uploaded dump** | `.sql`, `.sql.gz`, `.sqlite`, `.db`. A `mysqldump` or `pg_dump` file is translated into a scratch SQLite database in the background, so it is browsable with no server and no credentials. Original vendor types (`numeric(16,2)`) are preserved. |
 
@@ -170,6 +171,7 @@ erp_migrate/
     frappe_site.py     another Frappe/ERPNext site, by DB or by REST
     mongodb.py         collections, inferred schema, flattened nested keys
     clickhouse.py      HTTP interface, no extra driver
+    quickbooks.py      QuickBooks Online over OAuth 2.0 + the v3 query API
     sqlite.py          uploaded .sqlite files and dump scratch DBs
   dump/
     tokenizer.py       streaming SQL scanner (statements + pg COPY blocks)

@@ -25,6 +25,13 @@
   "auth_source",
   "uri",
   "use_ssl",
+  "section_qbo",
+  "environment",
+  "realm_id",
+  "column_break_qbo",
+  "refresh_token",
+  "access_token",
+  "token_expires",
   "section_dump",
   "dump_file",
   "ingest_status",
@@ -58,7 +65,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Source Type",
-   "options": "postgres\nmysql\nfrappe_db\nfrappe_api\nmongodb\nclickhouse\nsqlite",
+   "options": "postgres\nmysql\nfrappe_db\nfrappe_api\nmongodb\nclickhouse\nquickbooks\nsqlite",
    "reqd": 1
   },
   {
@@ -223,6 +230,53 @@
    "fieldname": "auth_source",
    "fieldtype": "Data",
    "label": "Auth Database"
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'quickbooks'",
+   "fieldname": "section_qbo",
+   "fieldtype": "Section Break",
+   "label": "QuickBooks"
+  },
+  {
+   "default": "sandbox",
+   "depends_on": "eval:doc.source_type == 'quickbooks'",
+   "description": "Development keys only reach the sandbox company; a live company needs production keys.",
+   "fieldname": "environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "sandbox\nproduction"
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'quickbooks'",
+   "description": "Returned alongside the authorisation code when you connect.",
+   "fieldname": "realm_id",
+   "fieldtype": "Data",
+   "label": "Realm ID (Company ID)"
+  },
+  {
+   "fieldname": "column_break_qbo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'quickbooks'",
+   "description": "Rotates on every refresh; the connector writes the new one back automatically.",
+   "fieldname": "refresh_token",
+   "fieldtype": "Password",
+   "label": "Refresh Token"
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'quickbooks'",
+   "fieldname": "access_token",
+   "fieldtype": "Small Text",
+   "label": "Access Token",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.source_type == 'quickbooks'",
+   "fieldname": "token_expires",
+   "fieldtype": "Datetime",
+   "label": "Access Token Expires",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,

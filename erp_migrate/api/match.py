@@ -79,6 +79,23 @@ TABLE_ALIASES: dict[str, list[str]] = {
 	"quotation": ["Quotation"],
 	"purchase order": ["Purchase Order"],
 	"sales receipt": ["POS Invoice", "Sales Invoice"],
+	# --- QuickBooks Online (entity names as the API returns them) ---
+	"credit memo": ["Sales Invoice"],
+	"refund receipt": ["Sales Invoice"],
+	"bill payment": ["Payment Entry"],
+	"vendor credit": ["Purchase Invoice"],
+	"purchase": ["Purchase Invoice"],
+	"deposit": ["Journal Entry"],
+	"transfer": ["Journal Entry"],
+	"time activity": ["Timesheet"],
+	"customer type": ["Customer Group"],
+	"payment method": ["Mode of Payment"],
+	"tax code": ["Sales Taxes and Charges Template"],
+	"tax rate": ["Sales Taxes and Charges Template"],
+	"tax agency": ["Supplier"],
+	"term": ["Payment Term"],
+	"class": ["Cost Center"],
+	"department": ["Department"],
 	# --- Tally ---
 	"ledger": ["Account"],
 	"stock item": ["Item"],
@@ -280,7 +297,7 @@ def singularize(word: str) -> str:
 	return word
 
 
-def normalize(text: str, drop_prefix: bool = True) -> str:
+def normalize(text: str, drop_prefix: bool = True, singular: bool = True) -> str:
 	"""`res_partner_id` -> `partner`, `CustomerName` -> `customer name`."""
 	if not text:
 		return ""
@@ -290,7 +307,9 @@ def normalize(text: str, drop_prefix: bool = True) -> str:
 	tokens = [t for t in text.split() if t]
 	if drop_prefix and len(tokens) > 1 and tokens[0] in PREFIXES:
 		tokens = tokens[1:]
-	tokens = [singularize(t) for t in tokens if t not in STOPWORDS]
+	tokens = [t for t in tokens if t not in STOPWORDS]
+	if singular:
+		tokens = [singularize(t) for t in tokens]
 	return " ".join(tokens)
 
 
@@ -304,6 +323,8 @@ def alias_keys(text: str) -> list[str]:
 	for candidate in (
 		normalize(text),
 		normalize(text, drop_prefix=False),
+		normalize(text, drop_prefix=False, singular=False),
+		normalize(text, singular=False),
 		re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()).strip(),
 	):
 		if candidate and candidate not in seen:

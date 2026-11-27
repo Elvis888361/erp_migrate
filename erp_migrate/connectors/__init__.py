@@ -14,6 +14,7 @@ from .frappe_site import FrappeAPIConnector, FrappeDBConnector
 from .mongodb import MongoConnector
 from .mysql import MySQLConnector
 from .postgres import PostgresConnector
+from .quickbooks import QuickBooksConnector
 from .sqlite import SQLiteConnector
 
 CONNECTORS: dict[str, type[BaseConnector]] = {
@@ -23,6 +24,7 @@ CONNECTORS: dict[str, type[BaseConnector]] = {
 	FrappeAPIConnector.key: FrappeAPIConnector,
 	MongoConnector.key: MongoConnector,
 	ClickHouseConnector.key: ClickHouseConnector,
+	QuickBooksConnector.key: QuickBooksConnector,
 	SQLiteConnector.key: SQLiteConnector,
 }
 
@@ -61,6 +63,18 @@ PRESETS: dict[str, dict] = {
 		"hint": "Paste the full SRV connection string into the URI field; host and port are ignored.",
 		"defaults": {"use_ssl": 1},
 	},
+	"quickbooks_sandbox": {
+		"vendor": "quickbooks",
+		"label": "QuickBooks Online (sandbox)",
+		"hint": "Development keys from developer.intuit.com. They only reach the sandbox company.",
+		"defaults": {"environment": "sandbox"},
+	},
+	"quickbooks_production": {
+		"vendor": "quickbooks",
+		"label": "QuickBooks Online (live company)",
+		"hint": "Production keys. Required to reach a real QuickBooks company.",
+		"defaults": {"environment": "production"},
+	},
 	"frappe_cloud": {
 		"vendor": "frappe_api",
 		"label": "Frappe Cloud site",
@@ -94,7 +108,8 @@ def vendor_options() -> list[dict]:
 			"multi_database": cls.multi_database,
 			"needs_file": cls.key == "sqlite",
 			"needs_uri": cls.key == "mongodb",
-			"is_api": cls.key == "frappe_api",
+			"is_api": cls.key in ("frappe_api", "quickbooks"),
+			"is_oauth": cls.key == "quickbooks",
 		}
 		for cls in CONNECTORS.values()
 	]

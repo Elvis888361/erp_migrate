@@ -86,6 +86,11 @@ frappe.ui.form.on("Migration Source", {
 			);
 		}
 
+		if (frm.doc.source_type === "quickbooks" && !frm.is_new()) {
+			frm.add_custom_button(__("Connect to QuickBooks"), () => connectQuickBooks(frm))
+				.addClass("btn-primary");
+		}
+
 		frm.add_custom_button(__("Open Migration Studio"), () => frappe.set_route("erp-migration"));
 	},
 
@@ -96,3 +101,84 @@ frappe.ui.form.on("Migration Source", {
 		if (frm.doc.source_type === "frappe_api") frm.set_value("port", 0);
 	},
 });
+
+
+// QuickBooks needs an OAuth round trip. Intuit will only redirect to an HTTPS
+// address, which a local bench does not have -- so both routes are offered:
+// the real redirect, and pasting what the OAuth Playground hands you.
+function connectQuickBooks(frm) {
+	frappe
+		.call("erp_migrate.api.source.quickbooks_auth_url", { source: frm.doc.name })
+		.then((r) => {
+			const { url, redirect_uri } = r.message || {};
+			const d = new frappe.ui.Dialog({
+				title: __("Connect to QuickBooks"),
+				size: "large",
+				fields: [
+					{ fieldtype: "HTML", fieldname: "intro" },
+					{ fieldtype: "Section Break", label: __("Option A — authorise now") },
+					{
+						fieldtype: "Data",
+						fieldname: "callback_url",
+						label: __("Paste the URL Intuit redirected you to"),
+						description: __("It contains ?code=…&realmId=… — copy the whole address bar."),
+					},
+					{ fieldtype: "Section Break", label: __("Option B — paste from the OAuth Playground") },
+					{ fieldtype: "Data", fieldname: "refresh_token", label: __("Refresh Token") },
+					{ fieldtype: "Data", fieldname: "realm_id", label: __("Realm ID (Company ID)") },
+				],
+				primary_action_label: __("Save connection"),
+				primary_action: async (values) => {
+					try {
+						if (values.callback_url) {
+							await frappe.call("erp_migrate.api.source.quickbooks_exchange", {
+								source: frm.doc.name,
+								callback_url: values.callback_url,
+							});
+						} else if (values.refresh_token && values.realm_id) {
+							await frappe.call("erp_migrate.api.source.quickbooks_set_tokens", {
+								source: frm.doc.name,
+								refresh_token: values.refresh_token,
+								realm_id: values.realm_id,
+							});
+						} else {
+							frappe.throw(__("Fill in either the redirect URL, or the refresh token and Realm ID."));
+						}
+						d.hide();
+						frappe.show_alert({ message: __("QuickBooks connected"), indicator: "green" });
+						frm.reload_doc();
+					} catch (e) {
+						// the server message already explains it; keep the dialog open
+					}
+				},
+			});
+
+			d.fields_dict.intro.$wrapper.html(`
+				<div class="emig-guide">
+					<div class="emig-guide__head">
+						<span class="emig-guide__badge">Connect</span>
+						<span class="emig-guide__title">Authorise this app against your company</span>
+					</div>
+					<ol class="emig-guide__steps">
+						<li><span class="emig-guide__n">1</span><span>
+							Add this exact <b>Redirect URI</b> to your app at developer.intuit.com
+							(Keys &amp; credentials):<br>
+							<code>${frappe.utils.escape_html(redirect_uri || "")}</code>
+						</span></li>
+						<li><span class="emig-guide__n">2</span><span>
+							<a href="${url}" target="_blank" rel="noopener"><b>Open the QuickBooks authorisation page</b></a>
+							and pick the company.
+						</span></li>
+						<li><span class="emig-guide__n">3</span><span>
+							Copy the URL it lands on into <b>Option A</b> below and save.
+						</span></li>
+					</ol>
+					<div class="emig-guide__warn">
+						No public HTTPS address for this bench? Intuit cannot redirect back to it. Use
+						<b>Option B</b>: get a refresh token from Intuit's OAuth Playground and paste it
+						with the Realm ID — the connector refreshes it from then on.
+					</div>
+				</div>`);
+			d.show();
+		});
+}

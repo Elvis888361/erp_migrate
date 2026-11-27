@@ -178,3 +178,140 @@ def run_ingest(source: str):
 		frappe.db.commit()
 		progress(percent=0, failed=True, error=str(e))
 		raise
+
+
+# --------------------------------------------------------------------------- #
+# QuickBooks OAuth
+# --------------------------------------------------------------------------- #
+
+
+@frappe.whitelist()
+def quickbooks_auth_url(source: str, redirect_uri: str | None = None) -> dict:
+	"""The URL to send the user to so Intuit can authorise this app."""
+	_guard()
+	from ..connectors.quickbooks import AUTH_URL, SCOPE
+
+	doc = frappe.get_doc("Migration Source", source)
+	if not doc.get("username"):
+		frappe.throw(_("Set the Client ID on this source first."))
+
+	redirect_uri = redirect_uri or _default_redirect_uri()
+	state = frappe.generate_hash(length=24)
+	frappe.cache().set_value(f"erp_migrate_qbo_state:{source}", state, expires_in_sec=900)
+
+	from urllib.parse import urlencode
+
+	params = {
+		"client_id": doc.username,
+		"response_type": "code",
+		"scope": SCOPE,
+		"redirect_uri": redirect_uri,
+		"state": state,
+	}
+	return {"url": f"{AUTH_URL}?{urlencode(params)}", "redirect_uri": redirect_uri, "state": state}
+
+
+def _default_redirect_uri() -> str:
+	return frappe.utils.get_url("/api/method/erp_migrate.api.source.quickbooks_callback")
+
+
+@frappe.whitelist()
+def quickbooks_exchange(source: str, callback_url: str, redirect_uri: str | None = None) -> dict:
+	"""Exchange an authorisation code for tokens.
+
+	Takes the whole URL Intuit redirected to, so the user can simply copy it out
+	of the address bar -- which is what you do when the redirect target is not a
+	site this bench can serve (a local bench, typically).
+	"""
+	_guard()
+	from urllib.parse import parse_qs, urlparse
+
+	parsed = parse_qs(urlparse(callback_url).query)
+	code = (parsed.get("code") or [None])[0]
+	realm_id = (parsed.get("realmId") or [None])[0]
+	state = (parsed.get("state") or [None])[0]
+
+	if not code:
+		frappe.throw(_("That URL has no `code` parameter — paste the full URL Intuit redirected to."))
+
+	expected = frappe.cache().get_value(f"erp_migrate_qbo_state:{source}")
+	if expected and state and state != expected:
+		frappe.throw(_("The `state` does not match this source. Start the connection again."))
+
+	tokens = _exchange_code(source, code, redirect_uri or _default_redirect_uri())
+	return _store_quickbooks_tokens(source, tokens, realm_id)
+
+
+def _exchange_code(source: str, code: str, redirect_uri: str) -> dict:
+	import base64
+
+	import requests
+
+	from ..connectors.quickbooks import TOKEN_URL
+
+	doc = frappe.get_doc("Migration Source", source)
+	client_id = doc.get("username")
+	client_secret = doc.get_password("password", raise_exception=False)
+	if not client_id or not client_secret:
+		frappe.throw(_("Set the Client ID and Client Secret on this source first."))
+
+	basic = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
+	resp = requests.post(
+		TOKEN_URL,
+		data={"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri},
+		headers={
+			"Authorization": f"Basic {basic}",
+			"Content-Type": "application/x-www-form-urlencoded",
+			"Accept": "application/json",
+		},
+		timeout=30,
+	)
+	if resp.status_code != 200:
+		frappe.throw(
+			_("Intuit rejected the code (HTTP {0}): {1}").format(resp.status_code, resp.text[:300])
+		)
+	return resp.json()
+
+
+def _store_quickbooks_tokens(source: str, tokens: dict, realm_id: str | None) -> dict:
+	from datetime import timedelta
+
+	from frappe.utils import now_datetime
+	from frappe.utils.password import set_encrypted_password
+
+	doc = frappe.get_doc("Migration Source", source)
+	expires = now_datetime() + timedelta(seconds=int(tokens.get("expires_in") or 3600))
+	doc.db_set("access_token", tokens.get("access_token"), update_modified=False)
+	doc.db_set("token_expires", expires, update_modified=False)
+	if realm_id:
+		doc.db_set("realm_id", realm_id, update_modified=False)
+	if tokens.get("refresh_token"):
+		set_encrypted_password("Migration Source", source, tokens["refresh_token"], "refresh_token")
+	frappe.db.commit()
+
+	return {
+		"connected": True,
+		"realm_id": realm_id or doc.get("realm_id"),
+		"expires": str(expires),
+	}
+
+
+@frappe.whitelist()
+def quickbooks_set_tokens(
+	source: str, refresh_token: str, realm_id: str, access_token: str | None = None
+) -> dict:
+	"""Paste tokens straight from Intuit's OAuth Playground.
+
+	The playground is the quickest way to connect a bench that has no public
+	HTTPS address for Intuit to redirect back to.
+	"""
+	_guard()
+	if not refresh_token or not realm_id:
+		frappe.throw(_("Both the refresh token and the Realm ID are required."))
+	# an access token without an expiry is treated as already stale, so the
+	# first call refreshes it -- which also proves the refresh token works
+	return _store_quickbooks_tokens(
+		source,
+		{"access_token": access_token, "refresh_token": refresh_token, "expires_in": 0},
+		realm_id,
+	)

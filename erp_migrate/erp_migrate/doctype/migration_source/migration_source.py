@@ -52,7 +52,16 @@ class MigrationSource(Document):
 			"use_ssl": bool(self.get("use_ssl")),
 			"uri": self.get("uri"),
 			"auth_source": self.get("auth_source"),
+			# QuickBooks OAuth. source_name lets the connector write a rotated
+			# refresh token back to this document.
+			"source_name": self.name,
+			"environment": self.get("environment"),
+			"realm_id": self.get("realm_id"),
+			"access_token": self.get("access_token"),
+			"token_expires": self.get("token_expires"),
 		}
+		if self.source_type == "quickbooks":
+			config["refresh_token"] = self.get_password("refresh_token", raise_exception=False) or ""
 		if self.source_type != "sqlite":
 			config["password"] = self.get_password("password", raise_exception=False) or ""
 		else:
