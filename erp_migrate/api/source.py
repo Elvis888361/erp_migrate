@@ -198,6 +198,8 @@ def quickbooks_auth_url(source: str, redirect_uri: str | None = None) -> dict:
 	redirect_uri = redirect_uri or _default_redirect_uri()
 	state = frappe.generate_hash(length=24)
 	frappe.cache().set_value(f"erp_migrate_qbo_state:{source}", state, expires_in_sec=900)
+	# reverse lookup: the callback only gets `state` back, not the source name
+	frappe.cache().set_value(f"erp_migrate_qbo_src:{state}", source, expires_in_sec=900)
 
 	from urllib.parse import urlencode
 
@@ -314,4 +316,74 @@ def quickbooks_set_tokens(
 		source,
 		{"access_token": access_token, "refresh_token": refresh_token, "expires_in": 0},
 		realm_id,
+	)
+
+
+@frappe.whitelist()
+def quickbooks_callback(code: str | None = None, state: str | None = None,
+                        realmId: str | None = None, error: str | None = None, **kwargs):
+	"""Where Intuit sends the browser back after the user authorises.
+
+	Intuit hands back `code`, `state` and `realmId`. The source name is not in
+	that payload, so it is recovered from the state we stashed when the
+	authorisation URL was built.
+	"""
+	_guard()
+
+	if error:
+		return _callback_page(
+			"Authorisation refused",
+			f"QuickBooks returned: <code>{frappe.utils.escape_html(error)}</code>",
+			ok=False,
+		)
+	if not code or not state:
+		return _callback_page(
+			"Nothing to exchange",
+			"This URL has no <code>code</code> or <code>state</code>. Start again from "
+			"<b>Migration Source → Connect to QuickBooks</b>.",
+			ok=False,
+		)
+
+	source = frappe.cache().get_value(f"erp_migrate_qbo_src:{state}")
+	if not source:
+		return _callback_page(
+			"This authorisation has expired",
+			"The link is valid for 15 minutes. Press <b>Connect to QuickBooks</b> again.",
+			ok=False,
+		)
+	if isinstance(source, bytes):
+		source = source.decode()
+
+	try:
+		tokens = _exchange_code(source, code, _default_redirect_uri())
+		result = _store_quickbooks_tokens(source, tokens, realmId)
+	except Exception as e:
+		return _callback_page("Could not exchange the code", frappe.utils.escape_html(str(e)[:400]), ok=False)
+
+	frappe.cache().delete_value(f"erp_migrate_qbo_src:{state}")
+	return _callback_page(
+		"QuickBooks connected",
+		f"Source <b>{frappe.utils.escape_html(source)}</b> is linked to company "
+		f"<code>{frappe.utils.escape_html(str(result.get('realm_id')))}</code>. "
+		"You can close this tab and press <b>Test</b> on the source.",
+		ok=True,
+		source=source,
+	)
+
+
+def _callback_page(title: str, body: str, ok: bool, source: str | None = None):
+	"""A plain HTML response -- this is a browser redirect, not an API call."""
+	colour = "#0d9488" if ok else "#dc2626"
+	link = (
+		f'<p><a href="/app/migration-source/{frappe.utils.escape_html(source)}">Back to the source</a>'
+		f' &middot; <a href="/app/erp-migration">Open the migration studio</a></p>'
+		if source
+		else '<p><a href="/app/erp-migration">Open the migration studio</a></p>'
+	)
+	frappe.local.response["type"] = "page"
+	frappe.local.response["page_name"] = "erp_migrate_qbo_callback"
+	frappe.respond_as_web_page(
+		title,
+		f'<div style="font-size:15px;line-height:1.6"><p>{body}</p>{link}</div>',
+		indicator_color="green" if ok else "red",
 	)
