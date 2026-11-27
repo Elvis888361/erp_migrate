@@ -160,38 +160,6 @@ how you satisfy required fields the source has no equivalent for, such as
 
 ---
 
-## Structure
-
-```
-erp_migrate/
-  connectors/          read-only windows onto a source
-    base.py            the contract + identifier safety
-    postgres.py        server-side cursors, streams large tables
-    mysql.py           SSCursor, streams large tables
-    frappe_site.py     another Frappe/ERPNext site, by DB or by REST
-    mongodb.py         collections, inferred schema, flattened nested keys
-    clickhouse.py      HTTP interface, no extra driver
-    quickbooks.py      QuickBooks Online over OAuth 2.0 + the v3 query API
-    sqlite.py          uploaded .sqlite files and dump scratch DBs
-  dump/
-    tokenizer.py       streaming SQL scanner (statements + pg COPY blocks)
-    loader.py          translates a dump into a scratch SQLite database
-  api/
-    source.py          connect, browse, preview, profile, ingest, exact counts
-    target.py          DocType + real table-column introspection
-    match.py           the three-signal matching engine
-    depends.py         dependency graph, topological order, unmet-link detection
-    importer.py        transforms, coercion, dry run, raw + ORM writers, retry
-    project.py         canvas persistence, run history, mode-aware undo
-  public/js/erp_migration/
-    canvas.js          pan/zoom, node dragging, wire rendering
-    panels.js          source explorer and DocType palette
-    mapper.js          the field-mapping drawer
-    fieldpicker.js     searchable target-field combobox
-    runner.js          dry-run report and live import monitor
-    studio.js          orchestration
-```
-
 **DocTypes**: Migration Source, Migration Project (the saved canvas),
 Migration Run + Migration Run Table (history and undo data).
 
